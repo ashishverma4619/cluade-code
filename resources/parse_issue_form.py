@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 
 from resources.categories import category_names, split_option, subcategory_error
+from resources.resource_validation import normalize_resource_link
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 CSV_PATH = REPO_ROOT / "THE_RESOURCES_TABLE_NEW.csv"
@@ -72,11 +73,12 @@ def check_for_duplicates(data: dict[str, str]) -> list[str]:
     warnings: list[str] = []
     if not CSV_PATH.exists():
         return warnings
-    link = data.get("link", "").strip().lower()
+    link = normalize_resource_link(data.get("link", ""))
     name = data.get("display_name", "").strip().lower()
     with CSV_PATH.open(encoding="utf-8") as f:
         for row in csv.DictReader(f):
-            if link and row.get("Link", "").strip().lower() == link:
+            existing_link = normalize_resource_link(row.get("Link", ""))
+            if link and existing_link == link:
                 warnings.append(f"A resource with this link already exists: {row.get('Display Name')}")
             elif name and row.get("Display Name", "").strip().lower() == name:
                 warnings.append(f"A resource with the same name already exists: {row.get('Display Name')}")

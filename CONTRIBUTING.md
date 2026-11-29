@@ -58,6 +58,24 @@ Although resources themselves may be partially or entirely written by a coding a
 
 ## Other Contributions
 
+### Validating the Resource List
+
+Run the local schema, metadata, and duplicate checks with:
+
+```sh
+make check-resources
+```
+
+To also make HTTP requests for active resource links and report failures or
+redirects, run:
+
+```sh
+make check-resource-links
+```
+
+Redirects are reported as warnings; broken links and invalid metadata fail the
+check. Link checks use a per-request timeout and can take time for the full list.
+
 ### Suggesting Improvements
 
 For suggestions about the repository structure, new categories, or other enhancements:

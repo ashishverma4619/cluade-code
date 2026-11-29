@@ -8,7 +8,7 @@
 PYTHON := venv/bin/python
 DEPS_STAMP := venv/.deps-stamp
 
-.PHONY: help deps generate readme add-category move-category remove-category add-resource move-resource update-resource submit-resource sync-form install-hooks test ticker ticker-data ticker-svg recently-added clean
+.PHONY: help deps generate readme add-category move-category remove-category add-resource move-resource update-resource submit-resource sync-form install-hooks test check-resources check-resource-links ticker ticker-data ticker-svg recently-added clean
 
 venv: ## Set up the venv
 	python3 -m venv venv
@@ -106,6 +106,12 @@ install-hooks: $(DEPS_STAMP) ## Install the local pre-commit git hooks (run once
 
 test: $(DEPS_STAMP) ## Run the test suite.
 	$(PYTHON) -m pytest -q
+
+check-resources: $(DEPS_STAMP) ## Validate resource metadata, CSV schema, and duplicates.
+	$(PYTHON) scripts/check_resources.py
+
+check-resource-links: $(DEPS_STAMP) ## Check active resource links for HTTP failures and redirects.
+	$(PYTHON) scripts/check_resources.py --check-links
 
 ticker-data: $(DEPS_STAMP) ## Fetch GitHub "claude code" repos -> data/repo-ticker.csv (needs GITHUB_TOKEN).
 	$(PYTHON) ticker/fetch_repo_ticker_data.py
